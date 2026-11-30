@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Arena — Играй и зарабатывай монеты</title>
+<style>
+:root{--bg:#10152b;--panel:#1b2342;--panel2:#252f55;--text:#f5f7ff;--muted:#aeb8dc;--blue:#6c8cff;--green:#39d6a1;--gold:#ffd166;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26366b 0,#10152b 48%);color:var(--text);font:16px system-ui,Arial,sans-serif;min-height:100vh}
+header{padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.avatarBadge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#ffffff18;margin-right:7px;font-size:22px;vertical-align:middle}.shopItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-top:14px}.avatarItem{background:#ffffff0c;border:1px solid #ffffff20;border-radius:14px;padding:12px;text-align:center}.avatarFace{font-size:35px;margin-bottom:5px}.avatarItem button{width:100%;padding:9px 6px;font-size:13px}.logo{font-size:25px;font-weight:900;letter-spacing:.3px}.logo span{color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:10px 18px 55px}.hero{text-align:center;padding:25px 10px 30px}.hero h1{font-size:clamp(30px,5vw,48px);margin:5px 0}.hero p{color:var(--muted);margin:8px auto;max-width:650px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.pill{background:#ffffff12;border:1px solid #ffffff20;padding:9px 14px;border-radius:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:linear-gradient(145deg,var(--panel),#171d38);border:1px solid #ffffff18;border-radius:20px;padding:22px;box-shadow:0 12px 35px #0003}.card h2{margin:0 0 8px;font-size:22px}.card p,.muted{color:var(--muted);line-height:1.5}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;font-weight:750;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button.secondary{background:var(--panel2)}button.green{background:#168b70}button.gold{background:#a87817}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+input,select,textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid #ffffff2b;background:#101832;color:var(--text);margin:7px 0 13px;outline:none}label{font-size:14px;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}.screen{max-width:760px;margin:20px auto}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.question{font-size:23px;font-weight:800;margin:20px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{background:#29365f;text-align:left;min-height:58px;border:1px solid #ffffff22}.answer.chosen{outline:3px solid var(--gold);background:#4b4770}.answer.correct{background:#176b57}.answer.wrong{background:#78384c}.progress{height:9px;background:#ffffff1b;border-radius:9px;overflow:hidden;margin:15px 0}.bar{height:100%;background:var(--green);width:0;transition:.2s}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:15px 0}.player{background:#ffffff0c;border:1px solid #ffffff18;padding:12px;border-radius:12px}.player b{display:block}.small{font-size:13px;color:var(--muted)}.notice{padding:12px;border-radius:12px;background:#ffffff0d;color:var(--muted);line-height:1.45;margin-top:12px}.status{color:var(--green);font-weight:700}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+@media(max-width:520px){.answers{grid-template-columns:1fr}.players{grid-template-columns:1fr 1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">🎮 QUIZ <span>ARENA</span></div><div class="pill"><span class="avatarBadge" id="headerAvatar">🙂</span><b id="headerName">Игрок</b> &nbsp;·&nbsp; 🪙 <b id="headerCoins">0</b></div></header>
+<main>
+<section id="home">
+ <div class="hero"><h1>Играй. Думай. Побеждай!</h1><p>Соревнуйся с друзьями или проверь знания против ИИ. Отвечай правильно и собирай монеты.</p>
+ <div class="stats"><div class="pill">🏆 1-е место: <b>17 монет</b></div><div class="pill">🤖 Победа над ИИ: <b>12 монет</b></div><div class="pill">👥 До 4 игроков</div></div></div>
+ <div class="grid">
+  <article class="card"><h2>👥 Игра с друзьями</h2><p>Создай комнату на 4 игроков или присоединись по коду. Игроки отправляют вопросы с четырьмя вариантами ответов.</p>
+   <label>Код комнаты</label><input id="roomCode" maxlength="6" placeholder="Например: ABC123">
+   <div class="actions"><button onclick="createRoom()">Создать комнату</button><button class="secondary" onclick="joinRoom()">Войти по коду</button></div>
+   <div class="notice">Для настоящей игры с разных устройств нужно один раз подключить Firebase — бесплатную онлайн-базу. Настройка показана ниже.</div>
+  </article>
+  <article class="card"><h2>🤖 Играть с ИИ</h2><p>ИИ задаст 10 вопросов с вариантами ответов. За 10 правильных ответов подряд ты получишь 12 монет.</p><label>Тема</label><select id="topic"><option value="general">Общие знания</option><option value="english">Английский язык</option><option value="math">Математика</option><option value="science">Наука</option></select>
+   <div class="actions"><button class="green" onclick="startAI()">Начать игру с ИИ</button></div>
+  </article>
+  <article class="card"><h2>🪙 Мой прогресс</h2><p>Имя, монеты и результаты сохраняются в этом браузере автоматически.</p><div class="pill">Монеты: <b id="coinCount">0</b></div><p id="progressText" class="muted">Сыграй первую игру, чтобы увидеть результат.</p><button class="secondary" onclick="changeName()">Изменить имя</button>
+  </article>
+  <article class="card"><h2>🛍️ Магазин аватаров</h2><p>Покупай аватары за монеты и выбирай тот, который будет отображаться рядом с твоим именем.</p><div class="pill">Твои монеты: <b id="shopCoins">0</b> 🪙</div><div class="shopItems" id="avatarShop"></div></article>
+ </div>
+
+ <div class="grid" style="margin-top:16px">
+ <article class="card"><h2>⚙️ Настройки игры</h2><p>Выбери предмет и язык обучения.</p>
+ <label>Предмет</label><select id="subjectSetting">
+ <option value="general">Общие знания</option><option value="english">Английский</option><option value="math">Математика</option><option value="science">Естествознание</option><option value="history">История</option><option value="geography">География</option><option value="biology">Биология</option><option value="physics">Физика</option><option value="chemistry">Химия</option><option value="computer">Информатика</option><option value="literature">Литература</option></select>
+ <label>Язык</label><select id="languageSetting">
+ <option value="ru">Русский</option><option value="tg">Тоҷикӣ</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="hi">हिन्दी</option><option value="it">Italiano</option><option value="pt">Português</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="uz">O‘zbek</option></select>
+ <button onclick="saveSettings()">Сохранить</button><div id="settingsStatus" class="notice">Выбор сохранится в браузере. Перевод всех вопросов на выбранный язык пока не подключён.</div></article>
+ <article class="card"><h2>🤖 ИИ-учитель</h2><p>Учебный помощник даст советы и поможет тренироваться.</p><div id="teacherAdvice" class="notice">Заверши игру, чтобы получить совет.</div><button class="green" onclick="showTeacherLesson()">Получить мини-урок</button></article></div>
+ <article class="card" style="margin-top:16px"><h2>🌐 Подключение онлайн-игры</h2><p>Чтобы комнаты работали между разными компьютерами, создай бесплатный проект Firebase → Realtime Database → включи Anonymous sign-in. Вставь конфигурацию проекта ниже. Не публикуй секретные ключи; Firebase web config предназначен для клиентского приложения, а доступ ограничивается правилами базы.</p>
+  <label>Firebase Web Config (JSON)</label><textarea id="firebaseConfig" rows="4" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...","projectId":"...","appId":"..."}'></textarea>
+  <button class="gold" onclick="connectFirebase()">Подключить онлайн</button><span id="fbStatus" class="small" style="margin-left:10px">Не подключено</span>
+  <div class="notice">Важно: без подключения Firebase игра с друзьями будет работать только как демонстрация на этом устройстве. Игра против ИИ доступна сразу.</div>
+ </article>
+</section>
+<section id="game" class="screen hidden">
+ <div class="topline"><button class="secondary" onclick="goHome()">← Меню</button><div class="pill">🪙 <b id="gameCoins">0</b></div></div>
+ <div class="card"><div class="small" id="gameMode">Игра с ИИ</div><div class="progress"><div class="bar" id="bar"></div></div><div class="topline"><span id="qNumber">Вопрос 1/10</span><span id="timerDisplay">⏱️ Время: 00:00</span><span id="score">Правильно: 0</span></div>
+ <div class="question" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="notice hidden"></div><div class="actions"><button id="hintBtn" class="gold" onclick="useHint()">💡 Подсказка · 6 🪙</button><button id="nextBtn" class="green" onclick="nextQuestion()" disabled>Следующий вопрос →</button></div></div>
+</section>
+<section id="room" class="screen hidden">
+ <div class="topline"><button class="secondary" onclick="goHome()">← Меню</button><div class="pill">Комната: <b id="roomLabel">------</b></div></div>
+ <div class="card"><h2>👥 Комната игроков</h2><p class="muted">Отправь друзьям код комнаты. В комнате максимум 4 игрока.</p><div class="players" id="playerList"></div>
+ <h3>✉️ Отправить вопрос игрокам</h3><label>Твой вопрос</label><input id="customQuestion" placeholder="Например: Сколько будет 5 × 6?">
+ <label>Варианты ответа (каждый в отдельной строке)</label><textarea id="customOptions" rows="4" placeholder="11&#10;30&#10;35&#10;56"></textarea>
+ <label>Номер правильного варианта (1–4)</label><select id="correctOption"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+ <div class="actions"><button onclick="sendQuestion()">Отправить вопрос</button><button class="secondary" onclick="refreshRoom()">Обновить комнату</button></div><div id="roomQuestions" class="notice">Пока вопросов нет.</div>
+ <div class="notice">Правила: после завершения общего раунда первое место получает 17 монет. Результат и монеты сохраняются в профиле. Реальное распределение мест в этой версии требует подключённой онлайн-базы и завершённого раунда.</div></div>
+</section>
+</main><div class="footer">Quiz Arena · Прогресс хранится в браузере этого устройства</div>
+<script>
+const $=id=>document.getElementById(id);
+let profile=JSON.parse(localStorage.getItem('qa_profile')||'null');
+if(!profile){let n=prompt('Добро пожаловать! Как тебя зовут?');profile={name:(n||'Игрок').trim().slice(0,24)||'Игрок',coins:0,games:0,wins:0,avatar:'🙂',ownedAvatars:['🙂']};saveProfile();}if(!profile.avatar)profile.avatar='🙂';if(!profile.ownedAvatars)profile.ownedAvatars=['🙂'];
+function saveProfile(){localStorage.setItem('qa_profile',JSON.stringify(profile));updateProfile();}
+function updateProfile(){$('headerName').textContent=profile.name;$('headerAvatar').textContent=profile.avatar||'🙂';$('headerCoins').textContent=profile.coins;$('coinCount').textContent=profile.coins;$('gameCoins').textContent=profile.coins;$('shopCoins').textContent=profile.coins;$('progressText').textContent=`Игр сыграно: ${profile.games} · Побед: ${profile.wins}`;renderAvatarShop();}
+
+const avatarCatalog=[{e:'🙂',n:'Улыбка',p:0},{e:'😎',n:'Крутой',p:8},{e:'🐱',n:'Кот',p:10},{e:'🐶',n:'Щенок',p:12},{e:'🐼',n:'Панда',p:20},{e:'🦊',n:'Лиса',p:25},{e:'🐸',n:'Лягушка',p:30},{e:'🦁',n:'Лев',p:40},{e:'🐯',n:'Тигр',p:42},{e:'🐵',n:'Обезьянка',p:45},{e:'🐧',n:'Пингвин',p:48},{e:'🐨',n:'Коала',p:50},{e:'🐲',n:'Дракон',p:55},{e:'🦋',n:'Бабочка',p:58},{e:'🦄',n:'Единорог',p:65},{e:'👑',n:'Король',p:70},{e:'🧙',n:'Волшебник',p:75},{e:'🧑‍🚀',n:'Астронавт',p:80},{e:'🚀',n:'Космос',p:90},{e:'🤖',n:'Робот',p:100},{e:'🧛',n:'Вампир',p:105},{e:'🧟',n:'Зомби',p:110},{e:'🧚',n:'Фея',p:115},{e:'💎',n:'Алмаз',p:150},{e:'🥷',n:'Ниндзя',p:160},{e:'🐉',n:'Дракон',p:180},{e:'🦸',n:'Супергерой',p:200},{e:'🌟',n:'Звезда',p:220}];
+function renderAvatarShop(){let root=$('avatarShop');if(!root)return;root.innerHTML='';avatarCatalog.forEach(a=>{let owned=profile.ownedAvatars.includes(a.e),active=profile.avatar===a.e;let d=document.createElement('div');d.className='avatarItem';let face=document.createElement('div');face.className='avatarFace';face.textContent=a.e;let name=document.createElement('div');name.textContent=a.n;name.style.fontWeight='700';name.style.marginBottom='8px';let price=document.createElement('div');price.className='small';price.textContent=a.p===0?'Бесплатно':a.p+' 🪙';let b=document.createElement('button');b.textContent=active?'Выбран':owned?'Выбрать':`Купить · ${a.p} 🪙`;b.disabled=active;b.className=active?'secondary':owned?'green':'gold';b.onclick=()=>{if(!owned){if(profile.coins<a.p){alert('Не хватает монет! Сыграй ещё несколько игр.');return;}profile.coins-=a.p;profile.ownedAvatars.push(a.e);}profile.avatar=a.e;saveProfile();};d.append(face,name,price,b);root.appendChild(d);});}
+function changeName(){let n=prompt('Новое имя:',profile.name);if(n&&n.trim()){profile.name=n.trim().slice(0,24);saveProfile();}}
+updateProfile();
+function show(id){['home','game','room'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function goHome(){stopQuizTimer();quizStartedAt=0;show('home');updateProfile();}
+const bank={
+general:[
+['Какая планета ближе всего к Солнцу?',['Венера','Меркурий','Марс','Земля'],1],
+['Сколько дней в обычном году?',['364','365','366','360'],1],
+['Какой океан самый большой?',['Индийский','Атлантический','Тихий','Северный Ледовитый'],2],
+['Сколько сторон у шестиугольника?',['5','6','7','8'],1],
+['Столица Японии?',['Пекин','Сеул','Токио','Бангкок'],2],
+['Какое животное называют царём зверей?',['Тигр','Лев','Слон','Волк'],1],
+['Сколько минут в одном часе?',['30','50','60','100'],2],
+['Как называется замёрзшая вода?',['Пар','Лёд','Соль','Туман'],1],
+['Какой цвет получится при смешении синего и жёлтого?',['Зелёный','Красный','Фиолетовый','Оранжевый'],0],
+['На каком континенте находится Египет?',['Европа','Африка','Австралия','Южная Америка'],1]],
+english:[
+['Как переводится слово “apple”?',['Груша','Яблоко','Персик','Слива'],1],
+['Выбери правильный перевод “книга”.',['Pen','Book','Bag','Desk'],1],
+['Какое слово означает “быстрый”?',['Slow','Fast','Small','Cold'],1],
+['Как переводится “доброе утро”?',['Good night','Good evening','Good morning','Good bye'],2],
+['Выбери множественное число слова “child”.',['Childs','Children','Childes','Childrens'],1],
+['Как переводится “water”?',['Огонь','Воздух','Вода','Земля'],2],
+['Какое слово является глаголом?',['Beautiful','Run','Blue','Happy'],1],
+['Как переводится “школа”?',['School','Shop','Street','House'],0],
+['Выбери правильную форму: She ___ a student.',['am','are','is','be'],2],
+['Антоним слова “big”.',['Tall','Large','Small','Long'],2]],
+math:[
+['Сколько будет 7 × 8?',['54','56','64','48'],1],
+['Сколько будет 125 + 75?',['190','200','210','180'],1],
+['Сколько будет 81 ÷ 9?',['8','7','9','6'],2],
+['Чему равен квадрат числа 6?',['12','18','36','30'],2],
+['Сколько будет 100 − 37?',['63','67','73','53'],0],
+['Какое число делится на 5 без остатка?',['22','31','45','48'],2],
+['Сколько сантиметров в одном метре?',['10','100','1000','50'],1],
+['Сколько будет 3² + 4?',['10','12','13','14'],2],
+['Половина от 90 — это…',['40','45','50','55'],1],
+['Сколько будет 15 × 3?',['35','40','45','50'],2]],
+science:[
+['Какой газ необходим человеку для дыхания?',['Азот','Кислород','Гелий','Водород'],1],
+['Какой орган перекачивает кровь?',['Лёгкие','Мозг','Сердце','Печень'],2],
+['При какой температуре вода замерзает при обычном давлении?',['0 °C','10 °C','50 °C','100 °C'],0],
+['Как называется центр Солнечной системы?',['Земля','Луна','Солнце','Марс'],2],
+['Какое состояние воды — пар?',['Твёрдое','Жидкое','Газообразное','Металлическое'],2],
+['Какое животное — млекопитающее?',['Акула','Дельфин','Крокодил','Форель'],1],
+['Что растения поглощают из воздуха при фотосинтезе?',['Кислород','Углекислый газ','Гелий','Водород'],1],
+['Как называется наука о живых организмах?',['Геология','Биология','Астрономия','Физика'],1],
+['Какой металл жидкий при комнатной температуре?',['Железо','Медь','Ртуть','Алюминий'],2],
+['Какой источник энергии является возобновляемым?',['Солнечный свет','Уголь','Нефть','Природный газ'],0]]
+};
+
+bank.history=[['В каком году закончилась Вторая мировая война?',['1943','1945','1948','1950'],1],['Где возникла цивилизация фараонов?',['Египет','Япония','Греция','Индия'],0],['Как назывался древний торговый путь?',['Шёлковый путь','Янтарный путь','Римская дорога','Морской мост'],0]];
+bank.geography=[['Какой материк самый большой?',['Африка','Азия','Европа','Австралия'],1],['Столица Франции?',['Рим','Мадрид','Париж','Берлин'],2],['Какой океан у востока Африки?',['Тихий','Атлантический','Индийский','Северный Ледовитый'],2]];
+bank.biology=[['Какая часть растения поглощает воду?',['Лист','Корень','Цветок','Плод'],1],['Наука о живых организмах?',['Биология','Геология','Физика','Астрономия'],0],['Какой орган помогает дышать?',['Лёгкие','Желудок','Почки','Кожа'],0]];
+bank.physics=[['В каких единицах измеряют силу?',['Ватт','Ньютон','Метр','Литр'],1],['Притяжение предметов к Земле — это…',['Трение','Гравитация','Испарение','Давление'],1],['Прибор для измерения температуры?',['Термометр','Барометр','Компас','Линейка'],0]];
+bank.chemistry=[['Символ кислорода?',['O','H','C','N'],0],['Формула воды?',['CO2','H2O','O2','NaCl'],1],['Какой газ выделяют растения?',['Кислород','Азот','Гелий','Метан'],0]];
+bank.computer=[['Что означает CPU?',['Центральный процессор','Экран','Клавиатура','Принтер'],0],['Набор шагов для решения задачи — это…',['Алгоритм','Монитор','Папка','Кабель'],0],['Язык программирования?',['Python','Wi-Fi','USB','HDMI'],0]];
+bank.literature=[['Кто создаёт литературное произведение?',['Автор','Читатель','Редактор','Издатель'],0],['Главная мысль произведения — это…',['Тема','Идея','Рифма','Диалог'],1],['Разговор двух персонажей — это…',['Монолог','Диалог','Описание','Пейзаж'],1]];
+// Дополнительные задания расширяют набор, чтобы вопросы дольше не повторялись.
+bank.general.push(
+['Как называется прибор для измерения температуры?',['Барометр','Термометр','Компас','Микроскоп'],1],
+['Сколько месяцев в году?',['10','11','12','13'],2],
+['Как называется детёныш собаки?',['Котёнок','Щенок','Телёнок','Жеребёнок'],1],
+['Какой материк самый большой?',['Африка','Европа','Азия','Антарктида'],2],
+['Сколько будет 9 + 6?',['14','15','16','17'],1],
+['Какой транспорт движется по рельсам?',['Самолёт','Поезд','Автобус','Велосипед'],1],
+['Как называется место, где хранят и выдают книги?',['Музей','Библиотека','Аптека','Стадион'],1],
+['Какой день идёт после пятницы?',['Четверг','Суббота','Воскресенье','Понедельник'],1],
+['Как называется звезда, ближайшая к Земле?',['Сириус','Полярная звезда','Солнце','Вега'],2],
+['Сколько ног у паука?',['6','8','10','12'],1]
+);
+bank.english.push(
+['Как переводится “window”?',['Дверь','Окно','Стена','Пол'],1],
+['Какое слово означает “счастливый”?',['Angry','Tired','Happy','Hungry'],2],
+['Выбери прошедшую форму глагола “go”.',['Goed','Went','Gone','Going'],1],
+['Как переводится “молоко”?',['Juice','Bread','Milk','Meat'],2],
+['Какое слово означает “учитель”?',['Teacher','Doctor','Driver','Farmer'],0],
+['Выбери правильное написание слова “друг”.',['Freind','Frend','Friend','Friand'],2],
+['Как переводится “I can swim”?',['Я умею плавать','Я люблю читать','Я хочу спать','Я бегу домой'],0],
+['Какое слово означает “вчера”?',['Tomorrow','Today','Yesterday','Always'],2],
+['Выбери артикль: ___ orange.',['a','an','thee','no'],1],
+['Как переводится “beautiful”?',['Громкий','Красивый','Трудный','Медленный'],1]
+);
+bank.math.push(
+['Сколько будет 12 × 4?',['36','42','48','52'],2],
+['Сколько будет 144 ÷ 12?',['10','11','12','14'],2],
+['Чему равен периметр квадрата со стороной 5 см?',['10 см','15 см','20 см','25 см'],2],
+['Сколько будет 2/4 в сокращённом виде?',['1/4','1/2','2/3','3/4'],1],
+['Сколько будет 35 + 48?',['73','83','85','93'],1],
+['Какое число является простым?',['9','15','17','21'],2],
+['Сколько градусов в прямом угле?',['45°','90°','180°','360°'],1],
+['Сколько будет 8²?',['16','32','64','72'],2],
+['Если x + 7 = 15, чему равен x?',['6','7','8','9'],2],
+['Сколько миллиметров в одном сантиметре?',['1','10','100','1000'],1]
+);
+bank.science.push(
+['Какой орган помогает человеку видеть?',['Ухо','Глаз','Нос','Кожа'],1],
+['Как называется процесс превращения жидкости в газ?',['Замерзание','Плавление','Испарение','Конденсация'],2],
+['Какая планета известна своими кольцами?',['Марс','Сатурн','Меркурий','Земля'],1],
+['Какой витамин организм может вырабатывать под действием солнечного света?',['Витамин A','Витамин B12','Витамин C','Витамин D'],3],
+['Какая часть растения обычно поглощает воду из почвы?',['Цветок','Корень','Плод','Лист'],1],
+['Как называется сила, притягивающая предметы к Земле?',['Трение','Магнетизм','Гравитация','Давление'],2],
+['Какой материал обычно проводит электрический ток лучше?',['Медь','Резина','Дерево','Стекло'],0],
+['Сколько основных цветов в радуге обычно выделяют?',['5','6','7','8'],2],
+['Как называется оболочка Земли, состоящая из воздуха?',['Гидросфера','Атмосфера','Литосфера','Биосфера'],1],
+['Какой газ растения выделяют при фотосинтезе?',['Кислород','Азот','Метан','Гелий'],0]
+);
+let quiz=[],index=0,correct=0,selected=false;
+let quizStartedAt=0, quizTimerInterval=null;
+function formatElapsed(ms){
+ const total=Math.floor(ms/1000), minutes=Math.floor(total/60), seconds=total%60;
+ return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+}
+function updateQuizTimer(){
+ if(quizStartedAt) $('timerDisplay').textContent='⏱️ Время: '+formatElapsed(Date.now()-quizStartedAt);
+}
+function stopQuizTimer(){
+ if(quizTimerInterval){clearInterval(quizTimerInterval);quizTimerInterval=null;}
+ updateQuizTimer();
+}
+function startAI(){
+ const topic=$('subjectSetting').value||$('topic').value;
+ let history=JSON.parse(localStorage.getItem('qa_seen_questions')||'{}');
+ let seen=new Set(history[topic]||[]);
+ let available=bank[topic].filter(q=>!seen.has(q[0]));
+ if(available.length===0){seen.clear();available=[...bank[topic]];alert('Ты прошёл все вопросы этой темы! Начинаем новый круг с вопросами из обновлённого набора.');}
+ quiz=available.sort(()=>Math.random()-.5).slice(0,Math.min(10,available.length));
+ quiz.forEach(q=>seen.add(q[0]));
+ history[topic]=[...seen];
+ localStorage.setItem('qa_seen_questions',JSON.stringify(history));
+ index=0;correct=0;
+ if(quizTimerInterval) clearInterval(quizTimerInterval);
+ quizStartedAt=Date.now();
+ $('timerDisplay').textContent='⏱️ Время: 00:00';
+ quizTimerInterval=setInterval(updateQuizTimer,250);
+ $('gameMode').textContent='🤖 Игра с ИИ · '+$('topic').selectedOptions[0].textContent+' · без повторов';
+ show('game');renderQuestion();
+}
+function renderQuestion(){selected=false;$('hintBtn').disabled=false;let q=quiz[index];$('qNumber').textContent=`Вопрос ${index+1}/${quiz.length}`;$('score').textContent=`Правильно: ${correct}`;$('question').textContent=q[0];$('bar').style.width=(index/quiz.length*100)+'%';$('feedback').classList.add('hidden');$('nextBtn').disabled=true;$('nextBtn').textContent=index===quiz.length-1?'Завершить игру':'Следующий вопрос →';$('answers').innerHTML='';q[1].forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>chooseAnswer(i,b);$('answers').appendChild(b);});}
+function chooseAnswer(i,btn){if(selected)return;selected=true;let q=quiz[index],ok=i===q[2];if(ok){correct++;profile.coins+=1;saveProfile();} [...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct');else if(j===i)b.classList.add('wrong');});$('feedback').classList.remove('hidden');$('feedback').textContent=ok?'✅ Верно! +1 монета за правильный ответ.':'❌ Неверно. Монета не начислена. Правильный ответ: '+q[1][q[2]];$('score').textContent=`Правильно: ${correct}`;$('gameCoins').textContent=profile.coins;$('nextBtn').disabled=false;}
+function nextQuestion(){if(!selected)return;if(index<quiz.length-1){index++;renderQuestion();}else{stopQuizTimer();profile.games++;let reward=correct===quiz.length?12:0;$('teacherAdvice').textContent='📊 Результат: '+correct+' из '+quiz.length+'. '+(correct>=8?'Отлично! Попробуй следующую тему.':'Повтори тему и разбирай ошибки.');if(reward){profile.coins+=reward;profile.wins++;}saveProfile();$('bar').style.width='100%';$('question').textContent=`Игра окончена! Результат: ${correct} из ${quiz.length}.`; $('answers').innerHTML='';$('feedback').classList.remove('hidden');$('feedback').textContent=reward?'🏆 Идеально! За правильные ответы ты получил '+correct+' монет, а за идеальный результат — ещё 12 бонусных монет! Всего за игру: '+(correct+12)+'.':'За правильные ответы начислено '+correct+' монет. Ответь правильно на все 10 вопросов, чтобы получить ещё 12 бонусных монет.';$('nextBtn').textContent='Вернуться в меню';$('nextBtn').disabled=false;$('nextBtn').onclick=()=>{ $('nextBtn').onclick=nextQuestion;goHome();};}}
+
+const qaSettings=JSON.parse(localStorage.getItem('qa_settings')||'{}');
+function loadSettings(){ $('subjectSetting').value=qaSettings.subject||'general'; $('languageSetting').value=qaSettings.language||'ru'; }
+function saveSettings(){localStorage.setItem('qa_settings',JSON.stringify({subject:$('subjectSetting').value,language:$('languageSetting').value}));$('settingsStatus').textContent='Настройки сохранены. Предмет будет применён в следующей игре.';}
+loadSettings();
+function useHint(){if(selected)return;if(profile.coins<6){alert('Для подсказки нужно 6 монет.');return;}let q=quiz[index];if(!q)return;profile.coins-=6;saveProfile();let wrong=[...$('answers').children].filter((b,i)=>i!==q[2]&&!b.disabled);if(wrong.length){wrong[0].disabled=true;wrong[0].style.opacity='.35';wrong[0].textContent+=' — убран';}$('feedback').classList.remove('hidden');$('feedback').textContent='💡 Один неправильный вариант убран. Выбери ответ самостоятельно.';$('gameCoins').textContent=profile.coins;$('hintBtn').disabled=true;}
+function showTeacherLesson(){const tips={general:'Читай вопрос до конца, выделяй ключевые слова и исключай неподходящие варианты.',english:'Повторяй слова группами и составляй с ними собственные предложения.',math:'Записывай условие, выбирай действие и проверяй ответ обратным действием.',science:'Связывай научные понятия с примерами из жизни.',history:'Запоминай порядок событий, их причины и последствия.',geography:'Используй карту и связывай страны со столицами и материками.',biology:'Сравнивай организмы и объясняй функции их частей.',physics:'Запиши известные величины, выбери формулу и проверь единицы.',chemistry:'Повторяй символы элементов и состав веществ.',computer:'Разделяй задачу на входные данные, шаги алгоритма и результат.',literature:'Обращай внимание на героев, их поступки и главную мысль.'};$('teacherAdvice').textContent='📘 Совет учителя: '+(tips[$('subjectSetting').value]||tips.general)+' Разбирай ошибки после каждого раунда.';}
+let roomId='';
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function createRoom(){roomId=code();$('roomCode').value=roomId;openRoom();}
+function joinRoom(){roomId=$('roomCode').value.trim().toUpperCase();if(roomId.length<4){alert('Введи код комнаты.');return;}openRoom();}
+function openRoom(){show('room');$('roomLabel').textContent=roomId;refreshRoom();}
+function refreshRoom(){let rooms=JSON.parse(localStorage.getItem('qa_rooms')||'{}');let r=rooms[roomId]||{players:[profile.name],questions:[]};if(!r.players.includes(profile.name)&&r.players.length<4)r.players.push(profile.name);rooms[roomId]=r;localStorage.setItem('qa_rooms',JSON.stringify(rooms));$('playerList').innerHTML='';r.players.slice(0,4).forEach((p,i)=>{let d=document.createElement('div');d.className='player';d.innerHTML=`<b>${i+1}. ${escapeHTML(p)}</b><span class="small">${i===0?'Создатель комнаты':'Игрок'}</span>`;$('playerList').appendChild(d);});$('roomQuestions').innerHTML=r.questions.length?r.questions.map((q,i)=>`<p><b>${i+1}. ${escapeHTML(q.text)}</b><br><span class="small">Отправил: ${escapeHTML(q.by)}</span></p>`).join(''):'Пока вопросов нет.';}
+function sendQuestion(){let text=$('customQuestion').value.trim(),opts=$('customOptions').value.split('\n').map(x=>x.trim()).filter(Boolean),ans=Number($('correctOption').value)-1;if(!text||opts.length!==4){alert('Введи вопрос и ровно 4 варианта — каждый с новой строки.');return;}let rooms=JSON.parse(localStorage.getItem('qa_rooms')||'{}'),r=rooms[roomId]||{players:[profile.name],questions:[]};r.questions.push({text,opts,ans,by:profile.name});rooms[roomId]=r;localStorage.setItem('qa_rooms',JSON.stringify(rooms));$('customQuestion').value='';$('customOptions').value='';refreshRoom();}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function connectFirebase(){try{let cfg=JSON.parse($('firebaseConfig').value);if(!cfg.databaseURL||!cfg.apiKey)throw Error('В конфигурации не хватает databaseURL или apiKey.');$('fbStatus').textContent='Конфигурация выглядит правильно, но онлайн-синхронизация в этой демо-версии ещё не активирована.';alert('Конфигурация проверена. Для настоящей онлайн-игры нужно подключить Firebase Auth и Realtime Database к серверной логике.');}catch(e){alert('Проверь JSON: '+e.message);}}
+</script>
+</body></html>
